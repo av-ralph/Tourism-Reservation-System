@@ -17,7 +17,7 @@ describe('booking status email',()=>{
   const sendMail=vi.fn().mockResolvedValue({messageId:'test'}),close=vi.fn();
   vi.mocked(nodemailer.createTransport).mockReturnValue({sendMail,close} as never);
   expect(await sendBookingEmail(booking,'admin-rejected')).toBe('sent');
-  expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({service:'gmail',auth:{user:'sender@gmail.com',pass:'test-app-password'}}));
+  expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({host:'smtp.gmail.com',port:465,secure:true,auth:{user:'sender@gmail.com',pass:'test-app-password'}}));
   const payload=sendMail.mock.calls[0][0];
   expect(payload).toMatchObject({to:'student@example.com',subject:'Your HM Laboratory request was declined'});
   expect(payload.text).toContain('Space unavailable');
@@ -54,6 +54,13 @@ describe('booking status email',()=>{
   expect(payload.text).toContain('Requested by: Student');
   expect(payload.text).toContain('https://hmreservation.vercel.app/instructor');
   expect(createBookingEmail({...booking,instructor:'Arvin S. Ode'},'staff-admin-rejected').text).toContain('Reason: Space unavailable');
+ });
+ it('normalizes Gmail credentials copied with spaces or quotes',async()=>{
+  process.env.GMAIL_SMTP_USER='"sender@gmail.com"';process.env.GMAIL_SMTP_APP_PASSWORD=' abcd efgh ijkl mnop ';
+  const sendMail=vi.fn().mockResolvedValue({messageId:'test'}),close=vi.fn();
+  vi.mocked(nodemailer.createTransport).mockReturnValue({sendMail,close} as never);
+  expect(await sendBookingEmail(booking,'admin-approved')).toBe('sent');
+  expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({auth:{user:'sender@gmail.com',pass:'abcdefghijklmnop'}}));
  });
  it('reports delivery failure without throwing',async()=>{
   process.env.GMAIL_SMTP_USER='sender@gmail.com';process.env.GMAIL_SMTP_APP_PASSWORD='test-app-password';

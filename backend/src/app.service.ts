@@ -300,10 +300,12 @@ export class AppService {
   else {delete updated.adminSignature;delete updated.adminReviewedBy;delete updated.adminReviewedAt;}
   data.reservations=data.reservations.map(x=>x.id===id?updated:x);return updated;
  });if(saved.status!=='Approved'&&saved.status!=='Rejected')return saved;
- const emailNotification=await sendBookingEmail(saved,saved.status==='Approved'?'admin-approved':'admin-rejected');
  // The endorsing instructor hears about the final decision too, at the email saved in their profile.
  const instructorEmail=saved.instructorDecision==='Approved'?await this.instructorEmail(saved.instructorKeyId):'';
- const instructorEmailNotification=instructorEmail&&instructorEmail.toLowerCase()!==String(saved.email||'').toLowerCase()?await sendBookingEmail(saved,saved.status==='Approved'?'staff-admin-approved':'staff-admin-rejected',instructorEmail):undefined;
+ const events=saved.status==='Approved'?['admin-approved','staff-admin-approved'] as const:['admin-rejected','staff-admin-rejected'] as const;
+ const emailNotificationPromise=sendBookingEmail(saved,events[0]);
+ const instructorEmailNotificationPromise=instructorEmail&&instructorEmail.toLowerCase()!==String(saved.email||'').toLowerCase()?sendBookingEmail(saved,events[1],instructorEmail):Promise.resolve(undefined);
+ const [emailNotification,instructorEmailNotification]=await Promise.all([emailNotificationPromise,instructorEmailNotificationPromise]);
  return {...saved,emailNotification,...(instructorEmailNotification?{instructorEmailNotification}:{})};}
  private async instructorEmail(keyId?:string){
   if(!keyId)return '';
