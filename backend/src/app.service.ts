@@ -173,7 +173,9 @@ export class AppService {
   const oldHash=this.keyHash(currentKey),newHash=this.keyHash(newKey);
   if(newHash===this.keyHash(this.adminKey()))throw new ConflictException('This access key is already in use.');
   await this.storage.mutate(data=>{
-   const row=data.adminKeys.find(entry=>entry.hash===oldHash&&entry.role===role);
+   // Older administrator rows may not have a role field; authorization treats
+   // those rows as admins, so key rotation must use the same default.
+   const row=data.adminKeys.find(entry=>entry.hash===oldHash&&(entry.role||'admin')===role);
    if(!row)throw new UnauthorizedException('Your access key is no longer valid.');
    if(data.adminKeys.some(entry=>entry.hash===newHash))throw new ConflictException('This access key is already in use.');
    const profile=data.adminProfiles.find(entry=>entry.id===this.staffProfileId(oldHash)||entry.id==='profile-'+oldHash);
