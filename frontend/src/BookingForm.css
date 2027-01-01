@@ -1,3 +1,6 @@
+.guided-booking label.email-domain-invalid input{border-color:#c24135;box-shadow:0 0 0 2px #c2413522}
+.guided-booking label.email-domain-invalid input:focus{outline-color:#c24135}
+.guided-booking label.email-domain-invalid .field-hint{color:#b52b26}
 .student-site .equipment-optional{margin-left:.4rem;color:#526984;font-size:.75rem;font-weight:500}
 .student-site .equipment-state{margin:.7rem 0 0;padding:.85rem 1rem;border:1px solid #c7d4e4;border-radius:8px;background:#fff;color:#334c6c;font-size:.88rem;line-height:1.55}
 .student-site .equipment-state p{margin:0 0 .75rem;color:inherit}
