@@ -1,4 +1,7 @@
-const backendOrigin = (import.meta.env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '')
+const configuredBackendOrigin = (import.meta.env?.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '')
+// Vercel's /backend rewrite proxies to the API deployment on the same browser
+// origin, avoiding CORS and keeping production usable without a build-time env var.
+const backendOrigin = configuredBackendOrigin || (import.meta.env?.PROD ? '/backend' : '')
 export const API_CONFIGURED = !import.meta.env?.PROD || !!backendOrigin
 
 export class ApiError extends Error {
