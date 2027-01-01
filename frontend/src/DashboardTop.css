@@ -8,6 +8,7 @@
 
 .dashboard-top-row .booking-steps {
   margin: 0;
+  align-content: center;
 }
 
 .dashboard-top-row .student-help-banner {
