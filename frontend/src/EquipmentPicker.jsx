@@ -27,7 +27,7 @@ export default function EquipmentPicker({inventory,inventoryStatus,onRetryInvent
  return <fieldset className="equipment-fields">
   <legend>Items / Equipment <span className="equipment-optional">Optional</span></legend>
   {inventoryStatus==='loading'?<div className="equipment-state" role="status">Checking available equipment…</div>
-   :inventoryStatus==='error'?<div className="equipment-state" role="alert"><p>We couldn’t load the equipment list. You can still request the space and describe any equipment you need in Purpose / activity.</p><button type="button" className="secondary" onClick={onRetryInventory}>Try Loading Equipment Again</button></div>
+   :inventoryStatus==='error'?<div className="equipment-state" role="alert"><p>We couldn’t load the equipment list. You can still request the facility and describe any equipment you need in Purpose / activity.</p><button type="button" className="secondary" onClick={onRetryInventory}>Try Loading Equipment Again</button></div>
    :inventory.length===0?<div className="equipment-state" role="status">No equipment is currently available to select online. If you need items for your activity, describe them above. The laboratory staff will confirm what can be provided.</div>
    :<>
     <p className="field-hint">Need equipment? Search or browse, then tap Add. You can also continue without selecting any.</p>
