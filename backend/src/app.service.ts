@@ -407,6 +407,7 @@ export class AppService {
    r.studentId=typeof raw.studentId==='string'?raw.studentId.trim():'';
    if(typeof raw.email!=='string'||raw.email.trim().length>254||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.email.trim()))throw new BadRequestException('Please enter a valid email address.');
    r.email=raw.email.trim();
+   if(kind==='reservations'&&!/^[^\s@]+@cec\.edu\.ph$/i.test(r.email))throw new BadRequestException('Please use your @cec.edu.ph email address for bookings.');
    if(kind==='reservations'){if(raw.termsAccepted!==true)throw new BadRequestException('Please agree to the Terms and Conditions before booking.');r.termsAccepted='true';r.termsAcceptedAt=new Date().toISOString();r.termsVersion='hm-laboratory-2026-10-09';}
   }
   if(kind==='reservations'&&raw.requesterType==='department'){
