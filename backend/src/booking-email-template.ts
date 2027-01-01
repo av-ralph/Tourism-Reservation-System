@@ -1,9 +1,15 @@
 import type { Row } from './record-store.js';
 
-export type BookingEmailEvent = 'instructor-approved' | 'instructor-declined' | 'admin-approved' | 'admin-rejected' | 'staff-admin-approved' | 'staff-admin-rejected';
+export type BookingEmailEvent = 'booking-submitted' | 'instructor-approved' | 'instructor-declined' | 'admin-approved' | 'admin-rejected' | 'staff-admin-approved' | 'staff-admin-rejected';
 
 const siteUrl = 'https://hmreservation.vercel.app/';
 const messages: Record<BookingEmailEvent, { subject: string; heading: string; body: string; status: string; color: string; tint: string }> = {
+  'booking-submitted': {
+    subject: 'We received your HM Laboratory booking request',
+    heading: 'Your request was received',
+    body: 'Your HM Laboratory reservation request has been submitted and is waiting for review. We will email you when its status changes.',
+    status: 'Request Received', color: '#174c83', tint: '#eaf3fb',
+  },
   'instructor-approved': {
     subject: 'Your HM Laboratory request passed instructor review',
     heading: 'Your instructor approved your request',

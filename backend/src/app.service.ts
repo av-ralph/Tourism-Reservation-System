@@ -472,7 +472,7 @@ export class AppService {
    return {quantity:count as number,description:description.trim(),condition:condition as string};
   });
  }
- create(kind:'reservations'|'reports'|'utilization',input:unknown,owner?:string,requireInstructor=false,endorsement?:{name:string;signature:string}){return this.storage.mutate(data=>{
+ async create(kind:'reservations'|'reports'|'utilization',input:unknown,owner?:string,requireInstructor=false,endorsement?:{name:string;signature:string}){const saved=await this.storage.mutate(data=>{
   const r=this.validateRecord(kind,input,data,undefined,requireInstructor);
   if(kind==='reservations'&&(owner||endorsement)){
    const raw=(input as Record<string,unknown>).inventoryItems;
@@ -493,7 +493,7 @@ export class AppService {
   r.id=randomUUID();r.createdAt=new Date().toISOString();if(owner)r.owner=owner;if(kind==='reservations')r.status=r.requesterType==='department'?'Awaiting admin':'Awaiting instructor';
   if(kind==='reservations'&&endorsement){r.requesterType='instructor';r.instructorDecision='Approved';r.instructorNote='';r.instructorReviewedBy=endorsement.name;r.instructorReviewedAt=r.createdAt;r.instructorSignature=endorsement.signature;r.status='Awaiting admin';}
   if(kind==='reports')r.status='Open';const recoveryCode=kind==='reservations'&&owner?randomBytes(16).toString('hex'):undefined;if(recoveryCode)r.recoveryHash=createHash('sha256').update(recoveryCode).digest('hex');data[kind].push(r);return {...this.publicReservation(r),...(recoveryCode?{recoveryCode}:{})};
- });}
+ });if(kind!=='reservations')return saved;const emailNotification=await sendBookingEmail(saved,'booking-submitted');return {...saved,emailNotification};}
  private recordKind(kind:string):'reservations'|'reports'|'utilization'{if(!['reservations','reports','utilization'].includes(kind))throw new BadRequestException('Invalid record type.');return kind as 'reservations'|'reports'|'utilization';}
  adminCreate(kind:string,input:unknown){const type=this.recordKind(kind);return this.create(type,input,undefined,type==='reservations');}
  adminUpdate(kind:string,id:string,input:unknown){const type=this.recordKind(kind);return this.storage.mutate(data=>{const old=data[type].find(r=>r.id===id);if(!old)throw new NotFoundException('Record not found.');if(!input||typeof input!=='object'||Array.isArray(input))throw new BadRequestException('Invalid record.');const current=type==='reservations'?this.publicReservation(old,data):old;const r=this.validateRecord(type,{...current,...input as object,termsAccepted:old.termsAccepted==='true'},data,id);const updated:Row={...old,...r,updatedAt:new Date().toISOString()};if(type==='reservations'){

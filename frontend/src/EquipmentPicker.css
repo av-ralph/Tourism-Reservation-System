@@ -32,6 +32,13 @@
 .student-site .equipment-result span{display:block;margin-top:3px;color:#567a57;font-size:11px}
 .student-site .equipment-result button{flex:none;min-width:76px;margin:0;padding:8px 10px;font-size:12px}
 .student-site .equipment-result .equipment-added{border:1px solid #c3d6c9;border-radius:8px;background:#eaf5ed;color:#27613a}
+.student-site .equipment-result-pending{align-items:flex-start}
+.student-site .equipment-add-controls{display:flex;align-items:flex-end;justify-content:flex-end;flex-wrap:wrap;gap:7px;max-width:290px}
+.student-site .equipment-add-controls label{display:block;min-width:110px;margin:0;color:#334c6c;font-size:11px;font-weight:600}
+.student-site .equipment-add-controls label span{display:block;margin:2px 0 4px;color:#526984;font-size:10px;font-weight:400}
+.student-site .equipment-add-controls input{width:100%;min-width:70px;margin:0;padding:7px 8px;font-size:13px}
+.student-site .equipment-add-controls button{min-width:70px}
+.student-site .equipment-add-controls .equipment-add-cancel{min-width:auto;padding:8px 4px;border:0;background:transparent;color:#526984;text-decoration:underline}
 .student-site .equipment-more{display:block;width:100%;margin-top:10px}
 .student-site .equipment-no-match{margin:10px 0;color:#526984;font-size:13px}
 @media(max-width:650px){
@@ -40,6 +47,7 @@
  .student-site .equipment-selected-row{grid-template-columns:minmax(0,1fr) auto}
  .student-site .equipment-selected-details{grid-column:1/-1}
  .student-site .equipment-remove{justify-self:end}
+ .student-site .equipment-add-controls{max-width:170px}
 }
 @media(max-width:380px){
  .student-site .equipment-controls{grid-template-columns:1fr}

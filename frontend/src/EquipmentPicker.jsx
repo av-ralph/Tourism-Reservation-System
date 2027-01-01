@@ -13,6 +13,8 @@ export default function EquipmentPicker({inventory,inventoryStatus,onRetryInvent
  const [category,setCategory]=useState('all')
  const [sort,setSort]=useState('name')
  const [visibleCount,setVisibleCount]=useState(PAGE_SIZE)
+ const [pendingAddId,setPendingAddId]=useState('')
+ const [pendingQuantity,setPendingQuantity]=useState('1')
  const term=query.trim().toLocaleLowerCase()
  const selectedIds=new Set(items.map(item=>item.id))
  const categories=[...new Set(inventory.map(item=>item.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b))
@@ -20,7 +22,8 @@ export default function EquipmentPicker({inventory,inventoryStatus,onRetryInvent
  const compare=(a,b)=>sort==='stock'?Number(b.quantity)-Number(a.quantity)||a.name.localeCompare(b.name):sort==='name-desc'?b.name.localeCompare(a.name):sort==='category'?a.category.localeCompare(b.category)||a.name.localeCompare(b.name):a.name.localeCompare(b.name)
  const sorted=[...matches].sort(compare)
  const updateQuantity=(id,quantity)=>onChange(items.map(item=>item.id===id?{...item,quantity}:item))
- const add=item=>{if(!selectedIds.has(item.id))onChange([...items,{id:item.id,quantity:'1'}])}
+ const beginAdd=item=>{setPendingAddId(item.id);setPendingQuantity('1')}
+ const add=item=>{const quantity=Number(pendingQuantity),stock=Number(item.quantity);if(!Number.isSafeInteger(quantity)||quantity<1||quantity>stock)return;onChange([...items,{id:item.id,quantity:String(quantity)}]);setPendingAddId('');setPendingQuantity('1')}
  const remove=id=>onChange(items.filter(item=>item.id!==id))
  const resetLimit=()=>setVisibleCount(PAGE_SIZE)
 
@@ -64,9 +67,9 @@ export default function EquipmentPicker({inventory,inventoryStatus,onRetryInvent
     </div>
     <p className="equipment-result-count" role="status">{sorted.length} {sorted.length===1?'item':'items'} found</p>
     {sorted.length?<div className="equipment-results">
-     {sorted.slice(0,visibleCount).map(item=><div className="equipment-result" key={item.id}>
+     {sorted.slice(0,visibleCount).map(item=><div className={'equipment-result'+(pendingAddId===item.id?' equipment-result-pending':'')} key={item.id}>
       <div><strong>{item.name}</strong><small>{item.category}{item.model&&item.model!=='N/A'?` · ${item.model}`:''}</small><span>{item.quantity} {item.unit} available</span></div>
-      <button type="button" className={selectedIds.has(item.id)?'equipment-added':'secondary'} disabled={selectedIds.has(item.id)} aria-label={selectedIds.has(item.id)?`${item.name} added`:`Add ${item.name}`} onClick={()=>add(item)}>{selectedIds.has(item.id)?'✓ Added':'+ Add'}</button>
+      {selectedIds.has(item.id)?<button type="button" className="equipment-added" disabled aria-label={`${item.name} added`}>✓ Added</button>:pendingAddId===item.id?<div className="equipment-add-controls"><label>Quantity <span>Max {item.quantity} {item.unit}</span><input type="number" inputMode="numeric" min="1" max={item.quantity} step="1" value={pendingQuantity} autoFocus aria-label={`Quantity of ${item.name} to add`} onChange={event=>setPendingQuantity(event.target.value)}/></label><button type="button" className="secondary" disabled={!/^[1-9]\d*$/.test(pendingQuantity)||Number(pendingQuantity)>Number(item.quantity)} onClick={()=>add(item)}>Add item</button><button type="button" className="equipment-add-cancel" onClick={()=>setPendingAddId('')}>Cancel</button></div>:<button type="button" className="secondary" aria-label={`Choose quantity and add ${item.name}`} onClick={()=>beginAdd(item)}>+ Add</button>}
      </div>)}
     </div>:<p className="equipment-no-match">No items match. Try another search or category.</p>}
     {visibleCount<sorted.length&&<button type="button" className="equipment-more secondary" onClick={()=>setVisibleCount(count=>count+PAGE_SIZE)}>Show More Items</button>}
