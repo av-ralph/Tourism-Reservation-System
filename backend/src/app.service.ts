@@ -53,6 +53,15 @@ export class AppService {
  async listInstructors(){const data=await this.storage.read();return data.adminKeys.filter(row=>row.role==='instructor').map(row=>({id:row.id,name:this.instructorName(data,row)})).sort((a,b)=>a.name.localeCompare(b.name));}
  async facilityPhoto(id:string){const facility=this.facilitiesFrom(await this.storage.read()).find(f=>f.id===id) as Row|undefined;if(!facility?.photo)throw new NotFoundException('Facility photo not found.');return Buffer.from(facility.photo.split(',')[1]!,'base64');}
  async collegeOrganization(){const row=(await this.storage.read()).organization.find(item=>item.id==='college-organization');return {groups:row?JSON.parse(row.content!):null};}
+ async bookingSubjects(){const row=(await this.storage.read()).organization.find(item=>item.id==='booking-subjects');return row?JSON.parse(row.content!):['Culinary Arts practical','Front Office operations','Food and Beverage service','Housekeeping practice','Event or meeting','Other'];}
+ async saveBookingSubjects(input:unknown){
+  const raw=(input as {subjects?:unknown})?.subjects;
+  if(!Array.isArray(raw)||raw.length<1||raw.length>100)throw new BadRequestException('Keep between 1 and 100 subject choices.');
+  const subjects=raw.map(value=>{if(typeof value!=='string'||!value.trim()||value.trim().length>100)throw new BadRequestException('Each subject choice must be 1 to 100 characters.');return value.trim();});
+  if(new Set(subjects.map(value=>value.toLocaleLowerCase())).size!==subjects.length)throw new BadRequestException('Subject choices must be unique.');
+  await this.storage.mutate(data=>{const old=data.organization.find(row=>row.id==='booking-subjects');data.organization=data.organization.filter(row=>row.id!=='booking-subjects');data.organization.push({id:'booking-subjects',content:JSON.stringify(subjects),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()});});
+  return subjects;
+ }
  async collegeContent(){const row=(await this.storage.read()).organization.find(item=>item.id==='college-content');return {sections:row?JSON.parse(row.content!):null};}
  async saveCollegeContent(input:unknown){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new BadRequestException('Invalid college content.');

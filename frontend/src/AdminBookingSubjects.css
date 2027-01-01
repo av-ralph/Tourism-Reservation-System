@@ -1,0 +1,6 @@
+.booking-subjects-admin fieldset{display:grid;gap:14px}
+.booking-subjects-admin fieldset>label,.booking-subject-row label{display:flex;flex-direction:column;gap:8px}
+.booking-subject-list{display:grid;gap:10px;margin:8px 0}
+.booking-subject-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding:12px;border:1px solid #e3e8ef;border-radius:8px;background:#fff}
+.booking-subject-row label span{font-size:11px;color:#8794a6}
+@media(max-width:600px){.booking-subject-row{grid-template-columns:1fr}.booking-subject-row button{justify-self:start}}

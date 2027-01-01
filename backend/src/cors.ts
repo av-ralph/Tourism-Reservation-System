@@ -6,7 +6,7 @@ export function configureCors(app: INestApplication) {
   if (!process.env.VERCEL) origins.push('http://127.0.0.1:5174', 'http://localhost:5174');
   app.enableCors({
     origin: origins,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-User-Session', 'If-None-Match'],
     // Lets staff portals skip unchanged record downloads with If-None-Match.
     exposedHeaders: ['ETag'],
